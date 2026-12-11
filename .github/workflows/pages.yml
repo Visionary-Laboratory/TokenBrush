@@ -1,0 +1,43 @@
+# Publishes https://visionary-laboratory.github.io/TokenBrush/ from Visionary-Laboratory/TokenBrush-page.
+#
+# This file lives alone on the `pages-deploy` branch (an orphan branch with this one file), so `main` carries
+# only code. A deployment is a push of a fresh commit of this file to `pages-deploy`.
+#
+# Settings -> Pages -> Source is "GitHub Actions": whatever this job uploads is served as this repository's
+# site, so the address stays the same while the page files live in TokenBrush-page. TokenBrush-page is
+# private; PAGE_DEPLOY_KEY is the private half of a read-only deploy key on it. The github-pages environment
+# must allow deployments from `pages-deploy` (Settings -> Environments), since by default only the default
+# branch may deploy.
+name: Deploy project page
+
+on:
+  push:
+    branches: [pages-deploy]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Visionary-Laboratory/TokenBrush-page
+          ssh-key: ${{ secrets.PAGE_DEPLOY_KEY }}
+          path: site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
